@@ -1,6 +1,7 @@
 import "./style.css";
 import wordsData from "./data/words.json";
 import {
+  isPlayable,
   selectRandomWords,
   generateCrossword,
   gridBounds,
@@ -13,7 +14,7 @@ const DEFAULT_WORD_COUNT = 8;
 const MIN_WORD_COUNT = 8;
 const MAX_WORD_COUNT = 20;
 
-const availableWordCount = wordsData.filter((w) => w.word.indexOf(" ") === -1).length;
+const availableWordCount = wordsData.filter(isPlayable).length;
 const minCount = Math.min(MIN_WORD_COUNT, availableWordCount);
 const maxCount = Math.min(MAX_WORD_COUNT, availableWordCount);
 
@@ -395,11 +396,12 @@ function renderClues(placed) {
       number: numbers[p.row + "_" + p.col],
       direction: p.direction === "H" ? "Across" : "Down",
       definition: p.definition,
+      lengths: p.lengths,
     }))
     .sort((a, b) => a.number - b.number || (a.direction === "Across" ? -1 : 1));
 
   cluesEl.innerHTML = list
-    .map((item) => `<li><span class="clue-number">${item.number}</span><span><span class="clue-direction">${item.direction}</span>${item.definition}</span></li>`)
+    .map((item) => `<li><span class="clue-number">${item.number}</span><span><span class="clue-direction">${item.direction}</span>${item.definition}${item.lengths ? ` <span class="clue-lengths">(${item.lengths})</span>` : ""}</span></li>`)
     .join("");
 }
 

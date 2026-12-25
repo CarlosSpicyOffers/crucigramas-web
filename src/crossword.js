@@ -1,9 +1,40 @@
 // Crossword grid generation engine.
 
+// Longest answer (in letters) that still fits a phone screen.
+const MAX_LETTERS = 16;
+
+// Widest grid that fits a phone screen without scrolling.
+const MAX_COLUMNS = 18;
+
+
+// Letters that go in the grid: "sit on the fence" -> "sitonthefence", "well-known" -> "wellknown".
+function gridLetters(word) {
+  return word.replace(/[^a-z]/gi, "");
+}
+
+
+// Word lengths shown in the clue of phrases and hyphenated words: "3, 2, 3, 5" or "4-5".
+// Empty for plain words.
+function lengthPattern(word) {
+  if (!/[ -]/.test(word)) return "";
+  return word
+    .split(" ")
+    .map((part) => part.split("-").map((p) => gridLetters(p).length).join("-"))
+    .join(", ");
+}
+
+
+export function isPlayable(entry) {
+  return gridLetters(entry.word).length <= MAX_LETTERS;
+}
+
+
 export function selectRandomWords(words, quantity) {
 
-  // Compound words (with a space) don't fit well in the grid, so we drop them.
-  const selection = words.filter((w) => w.word.indexOf(" ") === -1);
+  // From here on "word" holds only the letters of the grid.
+  const selection = words
+    .filter(isPlayable)
+    .map((w) => ({ ...w, word: gridLetters(w.word), lengths: lengthPattern(w.word) }));
 
   // Shuffle (Fisher-Yates).
   for (let i = selection.length - 1; i > 0; i--) {
@@ -57,7 +88,7 @@ function buildLayout(words) {
 
   const first = pending.shift();
   placeInGrid(grid, first.word, 0, 0, "H");
-  placed.push({ word: first.word, definition: first.definition, row: 0, col: 0, direction: "H" });
+  placed.push({ word: first.word, definition: first.definition, lengths: first.lengths, row: 0, col: 0, direction: "H" });
 
   // Each round, look at every pending word in every spot where it fits and take the placement
   // that crosses the most letters already on the grid (ties: keep the grid compact, then random).
@@ -82,14 +113,28 @@ function buildLayout(words) {
     const [chosen] = pending.splice(best.index, 1);
     const { row, col, direction } = best.position;
     placeInGrid(grid, chosen.word, row, col, direction);
-    placed.push({ word: chosen.word, definition: chosen.definition, row, col, direction });
+    placed.push({ word: chosen.word, definition: chosen.definition, lengths: chosen.lengths, row, col, direction });
   }
 
   const crossings = Object.values(grid).filter((cell) => cell.h && cell.v).length;
   const b = gridBounds(placed);
-  const area = (b.maxRow - b.minRow + 1) * (b.maxCol - b.minCol + 1);
+  const rows = b.maxRow - b.minRow + 1;
+  const columns = b.maxCol - b.minCol + 1;
 
-  return { placed, discarded: pending, score: placed.length * 10000 + crossings * 100 - area };
+  // Wider than tall: flip it over its diagonal, so the grid is as narrow as it can be on a phone.
+  const upright = columns <= rows ? placed : placed.map((p) => ({
+    ...p,
+    row: p.col,
+    col: p.row,
+    direction: p.direction === "H" ? "V" : "H",
+  }));
+  const tooWide = Math.max(0, Math.min(rows, columns) - MAX_COLUMNS);
+
+  return {
+    placed: upright,
+    discarded: pending,
+    score: placed.length * 10000 + crossings * 100 - tooWide * 300 - rows * columns,
+  };
 
 }
 

@@ -120,9 +120,11 @@ button:active {
   --gap: 4px;
   display: grid;
   gap: var(--gap);
-  padding-bottom: var(--lift);
+  padding: 3px 3px calc(var(--lift) + 3px);
+  margin: -3px;
   width: fit-content;
-  max-width: 100%;
+  max-width: calc(100% + 6px);
+  overflow-x: auto;
 }
 
 @media (max-width: 600px) {
@@ -241,6 +243,11 @@ button:active {
   letter-spacing: 0.05em;
   text-transform: uppercase;
   vertical-align: 1px;
+}
+
+.clue-lengths {
+  font-weight: 600;
+  white-space: nowrap;
 }
 
 .modal-overlay {
