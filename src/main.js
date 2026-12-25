@@ -138,13 +138,33 @@ function renderCategoryCheckboxes() {
       booksContainer.querySelectorAll(`.topic-checkbox[data-book="${cssEscape(book)}"]`).forEach((cb) => {
         cb.checked = bookCheckbox.checked;
       });
+      updateBookCounts();
     });
     bookLabel.appendChild(bookCheckbox);
     bookLabel.appendChild(document.createTextNode(" " + book));
-    group.appendChild(bookLabel);
+
+    // Book row: fold/unfold button, checkbox, and how many of its topics are ticked.
+    const header = document.createElement("div");
+    header.className = "book-header";
+
+    const toggle = document.createElement("button");
+    toggle.type = "button";
+    toggle.className = "book-toggle";
+    toggle.setAttribute("aria-label", `Show topics of ${book}`);
+    toggle.setAttribute("aria-expanded", "false");
+    toggle.addEventListener("click", () => {
+      setBookExpanded(group, toggle.getAttribute("aria-expanded") !== "true");
+    });
+
+    const count = document.createElement("span");
+    count.className = "book-count";
+
+    header.append(toggle, bookLabel, count);
+    group.appendChild(header);
 
     const topicsContainer = document.createElement("div");
     topicsContainer.className = "topics-nested";
+    topicsContainer.hidden = true;
 
     categories.topics
       .filter((t) => t.book === book)
@@ -163,6 +183,7 @@ function renderCategoryCheckboxes() {
           const topicCheckboxes = booksContainer.querySelectorAll(`.topic-checkbox[data-book="${cssEscape(book)}"]`);
           const anyChecked = Array.from(topicCheckboxes).some((cb) => cb.checked);
           bookCheckbox.checked = anyChecked;
+          updateBookCounts();
         });
 
         topicLabel.appendChild(topicCheckbox);
@@ -174,6 +195,21 @@ function renderCategoryCheckboxes() {
     group.appendChild(topicsContainer);
     booksContainer.appendChild(group);
   });
+
+  updateBookCounts();
+}
+
+function setBookExpanded(group, expanded) {
+  group.querySelector(".book-toggle").setAttribute("aria-expanded", String(expanded));
+  group.querySelector(".topics-nested").hidden = !expanded;
+}
+
+function updateBookCounts() {
+  booksContainer.querySelectorAll(".book-group").forEach((group) => {
+    const total = group.querySelectorAll(".topic-checkbox").length;
+    const ticked = group.querySelectorAll(".topic-checkbox:checked").length;
+    group.querySelector(".book-count").textContent = `${ticked}/${total}`;
+  });
 }
 
 function cssEscape(value) {
@@ -183,10 +219,12 @@ function cssEscape(value) {
 function setAllTopics(value) {
   booksContainer.querySelectorAll(".topic-checkbox").forEach((cb) => { cb.checked = value; });
   booksContainer.querySelectorAll(".book-checkbox").forEach((cb) => { cb.checked = value; });
+  updateBookCounts();
 }
 
 function openNewCrosswordModal() {
   modalWarning.textContent = "";
+  booksContainer.querySelectorAll(".book-group").forEach((group) => setBookExpanded(group, false));
   modalOverlay.classList.add("modal-visible");
 }
 
