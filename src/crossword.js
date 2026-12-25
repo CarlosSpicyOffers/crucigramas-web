@@ -1,6 +1,7 @@
 // Crossword grid generation engine.
 
-// Longest answer (in letters) that still fits a phone screen.
+// Shortest answer worth a clue, and longest one (in letters) that still fits a phone screen.
+const MIN_LETTERS = 3;
 const MAX_LETTERS = 16;
 
 // Widest grid that fits a phone screen without scrolling.
@@ -25,7 +26,8 @@ function lengthPattern(word) {
 
 
 export function isPlayable(entry) {
-  return gridLetters(entry.word).length <= MAX_LETTERS;
+  const letters = gridLetters(entry.word).length;
+  return letters >= MIN_LETTERS && letters <= MAX_LETTERS;
 }
 
 
