@@ -27,6 +27,7 @@ const app = document.querySelector("#app");
 
 app.innerHTML = `
   <div class="page">
+    <a class="home" href="https://carlosspicyoffers.github.io/juegos-ingles/">← All games</a>
     <h1>English Crossword!</h1>
     <div class="toolbar">
       <button id="btn-new">New crossword</button>
