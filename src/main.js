@@ -18,8 +18,15 @@ const availableWordCount = wordsData.filter(isPlayable).length;
 const minCount = Math.min(MIN_WORD_COUNT, availableWordCount);
 const maxCount = Math.min(MAX_WORD_COUNT, availableWordCount);
 
-// Books listed first in the menu and ticked by default (the rest start unticked).
-const DEFAULT_BOOKS = ["Speak Out B2+"];
+// Books up to B2: listed first in the menu, in this order, and ticked by default.
+const DEFAULT_BOOKS = [
+  "Speak Out B1",
+  "Speak Out B1+",
+  "Speak Out B2",
+  "English File: Intermediate (B1)",
+  "English File: Intermediate Plus (B2.1)",
+  "English File: Upper-Intermediate (B2.2)",
+];
 
 const categories = getCategories(wordsData);
 
@@ -105,7 +112,7 @@ function getCategories(words) {
   });
 
   // Default books first; Array.sort is stable, so the rest keep their order of appearance.
-  const rank = (b) => (DEFAULT_BOOKS.includes(b) ? 0 : 1);
+  const rank = (b) => (DEFAULT_BOOKS.includes(b) ? DEFAULT_BOOKS.indexOf(b) : DEFAULT_BOOKS.length);
   books.sort((a, b) => rank(a) - rank(b));
 
   return { books, topics };
